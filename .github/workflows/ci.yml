@@ -40,6 +40,20 @@ jobs:
       - name: Test
         run: swift test --no-parallel
 
+  linux-minimum:
+    # Package.swift declares Swift 6.2 as the floor. This builds and tests on exactly that toolchain, which
+    # the macOS jobs, on the newest Xcode, never see.
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: swift build --build-tests
+
+      - name: Test
+        run: swift test --skip-build --no-parallel
+
   architecture:
     # AGENT.md's mechanical rules, as tests: docs/architecture-rules.md. A separate package, so the
     # library never builds swift-llm-check.

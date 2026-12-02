@@ -378,7 +378,7 @@ extension LiteralTests {
       defer { try? FileManager.default.removeItem(at: configURL) }
       
       // Should throw an error for invalid JSON
-      #expect(throws: Error.self) {
+      #expect(throws: (any Error).self) {
         try FormatConfigLoader.loadProfile(from: .swiftFormat(configURL))
       }
     }

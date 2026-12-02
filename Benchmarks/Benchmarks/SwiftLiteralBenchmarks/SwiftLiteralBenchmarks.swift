@@ -48,7 +48,7 @@ final class Node: Sendable {
 enum Fixtures {
   static func order(_ index: Int) -> Order {
     Order(
-      id: UUID(uuidString: String(format: "8C6D4E2A-0000-4000-8000-%012X", index))!,
+      id: UUID(uuidString: "8C6D4E2A-0000-4000-8000-" + hex12(index))!,
       placedAt: Date(timeIntervalSince1970: 1_710_000_000 + Double(index)),
       status: index % 3 == 0
         ? .pending
@@ -59,6 +59,12 @@ enum Fixtures {
       notes: index % 4 == 0 ? "Leave at the door.\nRing twice, \"loudly\"." : nil,
       total: 89.97 + Double(index)
     )
+  }
+
+  /// `%012X` without `String(format:)`, whose C varargs are `@unsafe` (SE-0458).
+  static func hex12(_ value: Int) -> String {
+    let digits = String(value, radix: 16, uppercase: true)
+    return String(repeating: "0", count: max(0, 12 - digits.count)) + digits
   }
 
   static let orders: [Order] = (0..<1_000).map(order)
@@ -78,7 +84,9 @@ enum Fixtures {
 }
 
 let benchmarks: @Sendable () -> Void = {
-  Benchmark.defaultConfiguration = .init(
+  // Safety (SE-0458): a global in package-benchmark. The harness calls this closure once, before any benchmark
+  // runs, so nothing reads it concurrently.
+  unsafe Benchmark.defaultConfiguration = .init(
     metrics: [.wallClock, .cpuTotal, .mallocCountTotal, .peakMemoryResident, .retainCount],
     maxDuration: .seconds(2),
     maxIterations: 1_000

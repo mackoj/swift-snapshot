@@ -1,7 +1,7 @@
 import Foundation
 import SwiftParser
 import SwiftParserDiagnostics
-import SwiftSyntax
+public import SwiftSyntax
 
 /// Turns a runtime value into the Swift expression that rebuilds it.
 ///
@@ -126,7 +126,8 @@ public enum ValueRenderer {
       return "TimeZone(identifier: \(quoted(v.identifier)))!"
     case let v as Data:
       if v.count <= context.options.dataInlineThreshold {
-        let bytes = v.map { String(format: "0x%02X", $0) }.joined(separator: ", ")
+        // Not `String(format:)`: its C varargs are `@unsafe` under strict memory safety (SE-0458).
+        let bytes = v.map(hexByte).joined(separator: ", ")
         return "Data([\(bytes)])"
       }
       return "Data(base64Encoded: \(quoted(v.base64EncodedString())))!"
@@ -467,6 +468,14 @@ public enum ValueRenderer {
   }
 }
 
+// MARK: - Bytes
+
+/// `0x2A`: two uppercase hex digits, the spelling `Data([…])` literals use.
+private func hexByte(_ byte: UInt8) -> String {
+  let hex = String(byte, radix: 16, uppercase: true)
+  return byte < 0x10 ? "0x0" + hex : "0x" + hex
+}
+
 // MARK: - Enum case names
 
 /// The runtime knows the case name even when the type overrides `description`.
@@ -478,7 +487,11 @@ private func _getEnumCaseName<T>(_ value: T) -> UnsafePointer<CChar>?
 
 private func enumCaseName(_ value: Any) -> String? {
   func name<T>(_ value: T) -> String? {
-    _getEnumCaseName(value).map { String(cString: $0) }
+    // Safety (SE-0458): the runtime returns either null or a NUL-terminated string in the type's
+    // reflection metadata, which lives as long as the process. It is copied into a `String` here and
+    // the pointer never escapes.
+    guard let cString = unsafe _getEnumCaseName(value) else { return nil }
+    return unsafe String(cString: cString)
   }
   return _openExistential(value, do: name)
 }

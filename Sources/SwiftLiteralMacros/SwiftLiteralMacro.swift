@@ -1,13 +1,14 @@
 import SwiftDiagnostics
-import SwiftSyntax
+public import SwiftSyntax
 import SwiftSyntaxBuilder
-import SwiftSyntaxMacros
+public import SwiftSyntaxMacros
 
 /// Main macro that generates snapshot metadata and helper methods.
 public struct SwiftLiteralMacro: MemberMacro, ExtensionMacro {
   public static func expansion(
     of node: AttributeSyntax,
     providingMembersOf declaration: some DeclGroupSyntax,
+    conformingTo protocols: [TypeSyntax],
     in context: some MacroExpansionContext
   ) throws -> [DeclSyntax] {
     // Extract macro arguments
@@ -313,7 +314,9 @@ extension SwiftLiteralMacro {
           return "LiteralField(label: \"\(label)\", value: \"<hashed>\")"
         }
       }
-      return "LiteralField(label: \"\(label)\", value: self.\(prop.name))"
+      // `as Any`: an optional property would otherwise warn "implicitly coerced to 'Any'" in the
+      // user's code, an error under `-warnings-as-errors`.
+      return "LiteralField(label: \"\(label)\", value: self.\(prop.name) as Any)"
     }.joined(separator: ", ")
 
     return """

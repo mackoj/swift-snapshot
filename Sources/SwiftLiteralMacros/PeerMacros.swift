@@ -1,5 +1,5 @@
-import SwiftSyntax
-import SwiftSyntaxMacros
+public import SwiftSyntax
+public import SwiftSyntaxMacros
 
 /// Peer macro for @LiteralIgnore - does not generate any code itself,
 /// just marks the property for the parent @SwiftLiteral macro to process.

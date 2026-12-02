@@ -54,7 +54,7 @@ extension LiteralTests {
 
         public func __swiftLiteral_fields() -> [LiteralField] {
           [
-            LiteralField(label: "id", value: self.id), LiteralField(label: "name", value: self.name)
+            LiteralField(label: "id", value: self.id as Any), LiteralField(label: "name", value: self.name as Any)
           ]
         }
       }
@@ -132,7 +132,7 @@ extension LiteralTests {
 
         public func __swiftLiteral_fields() -> [LiteralField] {
           [
-            LiteralField(label: "id", value: self.id)
+            LiteralField(label: "id", value: self.id as Any)
           ]
         }
       }
@@ -210,7 +210,7 @@ extension LiteralTests {
 
         public func __swiftLiteral_fields() -> [LiteralField] {
           [
-            LiteralField(label: "id", value: self.id), LiteralField(label: "displayName", value: self.name)
+            LiteralField(label: "id", value: self.id as Any), LiteralField(label: "displayName", value: self.name as Any)
           ]
         }
       }
@@ -288,7 +288,7 @@ extension LiteralTests {
 
         public func __swiftLiteral_fields() -> [LiteralField] {
           [
-            LiteralField(label: "id", value: self.id), LiteralField(label: "apiKey", value: "SECRET")
+            LiteralField(label: "id", value: self.id as Any), LiteralField(label: "apiKey", value: "SECRET")
           ]
         }
       }
@@ -366,7 +366,7 @@ extension LiteralTests {
 
         public func __swiftLiteral_fields() -> [LiteralField] {
           [
-            LiteralField(label: "id", value: self.id), LiteralField(label: "password", value: "<hashed>")
+            LiteralField(label: "id", value: self.id as Any), LiteralField(label: "password", value: "<hashed>")
           ]
         }
       }
@@ -444,7 +444,7 @@ extension LiteralTests {
 
         public func __swiftLiteral_fields() -> [LiteralField] {
           [
-            LiteralField(label: "id", value: self.id), LiteralField(label: "token", value: "•••")
+            LiteralField(label: "id", value: self.id as Any), LiteralField(label: "token", value: "•••")
           ]
         }
       }
@@ -594,7 +594,7 @@ extension LiteralTests {
 
         public func __swiftLiteral_fields() -> [LiteralField] {
           [
-            LiteralField(label: "id", value: self.id)
+            LiteralField(label: "id", value: self.id as Any)
           ]
         }
       }
@@ -675,7 +675,7 @@ extension LiteralTests {
 
         public func __swiftLiteral_fields() -> [LiteralField] {
           [
-            LiteralField(label: "focus", value: self.focus), LiteralField(label: "syncUp", value: self.syncUp), LiteralField(label: "uuid", value: self.uuid)
+            LiteralField(label: "focus", value: self.focus as Any), LiteralField(label: "syncUp", value: self.syncUp as Any), LiteralField(label: "uuid", value: self.uuid as Any)
           ]
         }
       }
@@ -755,7 +755,7 @@ extension LiteralTests {
 
         public func __swiftLiteral_fields() -> [LiteralField] {
           [
-            LiteralField(label: "id", value: self.id), LiteralField(label: "name", value: self.name), LiteralField(label: "some", value: self.some)
+            LiteralField(label: "id", value: self.id as Any), LiteralField(label: "name", value: self.name as Any), LiteralField(label: "some", value: self.some as Any)
           ]
         }
       }

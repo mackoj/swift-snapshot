@@ -58,13 +58,16 @@ enum PathResolver {
   ///   - directory: Optional explicit directory path (highest priority)
   ///   - fileID: Source file identifier (from `#fileID`)
   ///   - filePath: Source file path (from `#filePath`)
+  ///   - environment: Where `SWIFT_SNAPSHOT_ROOT` is read. A parameter so tests pass a dictionary instead of
+  ///     calling `setenv`, which races with every other thread reading the environment.
   ///
   /// - Returns: URL to the output directory where snapshot files should be written
   static func resolveOutputDirectory(
     directory outputBasePath: String?,
     globalRoot: URL?,
     fileID: StaticString,
-    filePath: StaticString
+    filePath: StaticString,
+    environment: [String: String] = ProcessInfo.processInfo.environment
   ) -> URL {
     // 1. Explicit outputBasePath
     if let basePath = outputBasePath {
@@ -77,7 +80,7 @@ enum PathResolver {
     }
 
     // 3. Environment variable
-    if let envRoot = ProcessInfo.processInfo.environment["SWIFT_SNAPSHOT_ROOT"] {
+    if let envRoot = environment["SWIFT_SNAPSHOT_ROOT"] {
       return URL(fileURLWithPath: envRoot)
     }
 

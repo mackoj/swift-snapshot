@@ -100,13 +100,17 @@ A wrong file that looks right is the failure this library exists to prevent.
 
 **Swift 6 strict concurrency**, enforced package-wide. Public closures are `@Sendable`.
 
+**Strict memory safety**, with warnings as errors, on every target. An `unsafe` expression
+carries a comment saying why it is safe. Settings and the reason for the Swift 6.2 floor
+are in `Package.swift`.
+
 **No globals below the entry point.** The engine reads no process state. Everything arrives
 in a `RenderContext`. Configuration is resolved once, at the top of a render.
 
 `LiteralConfig` is the exception, and it is deliberate: an app configures the library once
-at launch, so a process-global holder is the right shape. It is behind an `NSLock` rather
-than an actor because the API is synchronous and making it async would change every call
-site. Tests do not read it. They read `LiteralConfigurationClient`, whose test value is the
+at launch, so a process-global holder is the right shape. Its state is one value in a
+`LockIsolated` rather than an actor, because the API is synchronous and making it async
+would change every call site. Not `Mutex`: it needs macOS 15 and iOS 18. Tests do not read it. They read `LiteralConfigurationClient`, whose test value is the
 library defaults.
 
 **Fear singletons.** One was removed from this package after it caused a test to pass five
