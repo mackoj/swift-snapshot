@@ -55,7 +55,8 @@ guard arguments.count >= 2, let parser = XMLParser(contentsOf: URL(fileURLWithPa
 }
 let count = arguments.count > 2 ? Int(arguments[2]) ?? 20 : 20
 let reader = ProfileReader()
-parser.delegate = reader
+// Safety (SE-0458): `delegate` is `unowned(unsafe)`. `reader` is a top-level constant, alive until the process exits.
+unsafe parser.delegate = reader
 guard parser.parse() else {
     print("could not read \(arguments[1]): \(parser.parserError.map { "\($0)" } ?? "unknown error")")
     exit(1)
@@ -78,7 +79,8 @@ for frames in reader.samples where !frames.isEmpty {
 func report(_ title: String, _ counts: [String: Int], of total: Int) {
     print(title)
     for (name, samples) in counts.sorted(by: { $0.value > $1.value }).prefix(count) {
-        print(String(format: "%5.1f%%  ", 100 * Double(samples) / Double(max(total, 1))) + name)
+        // Safety (SE-0458): C varargs; the one `%f` gets the one `Double`.
+        print(unsafe String(format: "%5.1f%%  ", 100 * Double(samples) / Double(max(total, 1))) + name)
     }
 }
 print("\(total) samples")

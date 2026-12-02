@@ -52,8 +52,8 @@ public enum Literal {
   ///   - additionalImports: Modules to import besides Foundation. A fixture that mentions
   ///     a type from another module needs that module imported, and the renderer cannot
   ///     know which one.
-  /// - Throws: `LiteralError` if the value cannot be rendered or the source cannot be
-  ///   formatted.
+  /// - Throws: `LiteralError` if the value cannot be rendered or the format configuration cannot be
+  ///   read. An error thrown by a custom renderer is passed through unchanged.
   public static func source<T>(
     of value: T,
     named name: String,
@@ -108,7 +108,8 @@ public enum Literal {
   ///   - filePath: Captured automatically. Used to place the default output directory.
   /// - Returns: The file that was written.
   /// - Throws: `LiteralError` if the value cannot be rendered, the file exists and
-  ///   `allowOverwrite` is `false`, or the write fails.
+  ///   `allowOverwrite` is `false`, or the write fails. An error thrown by a custom renderer is passed
+  ///   through unchanged.
   @discardableResult
   public static func write<T>(
     _ value: T,
@@ -177,16 +178,6 @@ public enum Literal {
   /// Keywords get backticks. Anything that is not a letter, digit, or underscore becomes
   /// an underscore. A leading digit gets an underscore in front of it.
   static func sanitize(_ name: String) -> String {
-    let keywords: Set<String> = [
-      "associatedtype", "class", "deinit", "enum", "extension", "fileprivate", "func",
-      "import", "init", "inout", "internal", "let", "open", "operator", "private",
-      "precedencegroup", "protocol", "public", "rethrows", "static", "struct",
-      "subscript", "typealias", "var", "break", "case", "catch", "continue", "default",
-      "defer", "do", "else", "fallthrough", "for", "guard", "if", "in", "repeat",
-      "return", "throw", "switch", "where", "while", "as", "false", "is", "nil",
-      "self", "Self", "super", "throws", "true", "try", "await", "async",
-    ]
-
     if keywords.contains(name) { return "`\(name)`" }
 
     var result = String(
@@ -198,4 +189,15 @@ public enum Literal {
     if result.first?.isNumber == true { result = "_" + result }
     return result
   }
+
+  /// Built once. It used to be a local, so every render hashed 50 strings into a fresh set.
+  private static let keywords: Set<String> = [
+    "associatedtype", "class", "deinit", "enum", "extension", "fileprivate", "func",
+    "import", "init", "inout", "internal", "let", "open", "operator", "private",
+    "precedencegroup", "protocol", "public", "rethrows", "static", "struct",
+    "subscript", "typealias", "var", "break", "case", "catch", "continue", "default",
+    "defer", "do", "else", "fallthrough", "for", "guard", "if", "in", "repeat",
+    "return", "throw", "switch", "where", "while", "as", "false", "is", "nil",
+    "self", "Self", "super", "throws", "true", "try", "await", "async",
+  ]
 }

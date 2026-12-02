@@ -210,18 +210,20 @@ extension LiteralTests {
       // Combine's @Published keeps its value behind an UnsafeMutablePointer, and Mirror
       // cannot read it. The library used to cast the pointer to a list of likely types
       // and write `nil` when none of them matched. It now says what it cannot do.
+      // `@safe` (SE-0458): the pointer is allocated and initialized once and never freed, so every
+      // access, from any copy, reads initialized memory. It leaks, which is memory safe.
       @propertyWrapper
-      struct MockPublished<Value> {
+      @safe struct MockPublished<Value> {
         var storage: UnsafeMutablePointer<Value>
 
         var wrappedValue: Value {
-          get { storage.pointee }
-          set { storage.pointee = newValue }
+          get { unsafe storage.pointee }
+          set { unsafe storage.pointee = newValue }
         }
 
         init(wrappedValue: Value) {
-          storage = UnsafeMutablePointer<Value>.allocate(capacity: 1)
-          storage.initialize(to: wrappedValue)
+          unsafe storage = UnsafeMutablePointer<Value>.allocate(capacity: 1)
+          unsafe storage.initialize(to: wrappedValue)
         }
       }
 

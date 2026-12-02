@@ -1,6 +1,7 @@
+import Dependencies
 import SwiftLiteralReflection
 import Foundation
-import SwiftSyntax
+public import SwiftSyntax
 import IssueReporting
 
 /// Source for format configuration.
@@ -55,23 +56,27 @@ public enum LiteralConfig {
   private static let baselineFormatProfile = FormatProfile.default
   
   // MARK: - Active Configuration State
-  // These properties are protected by 'lock' for thread safety
-  private nonisolated(unsafe) static var globalRoot: URL?
-  private nonisolated(unsafe) static var globalHeader: String?
-  private nonisolated(unsafe) static var formatProfile: FormatProfile = baselineFormatProfile
-  private nonisolated(unsafe) static var formatConfigSource: FormatConfigSource?
-  private nonisolated(unsafe) static var renderOpts: RenderOptions = baselineRenderOptions
-  private nonisolated(unsafe) static var customRenderers = ValueRenderers()
-  private static let lock = NSLock()
+  /// Everything an app sets, in one value behind one lock.
+  ///
+  /// It used to be six `nonisolated(unsafe)` statics guarded by an `NSLock` by convention, which strict
+  /// memory safety (SE-0458) rightly flags: nothing stopped a read outside the lock. `LockIsolated` makes
+  /// the lock the only way in. Not `Mutex` (SE-0433): it needs macOS 15 and iOS 18.
+  private struct State: Sendable {
+    var globalRoot: URL?
+    var globalHeader: String?
+    var formatProfile: FormatProfile = baselineFormatProfile
+    var formatConfigSource: FormatConfigSource?
+    var renderOptions: RenderOptions = baselineRenderOptions
+    var customRenderers = ValueRenderers()
+  }
+  private static let state = LockIsolated(State())
 
   /// Set the global root directory for snapshot output
   ///
   /// **Debug Only**: This method only operates in DEBUG builds.
   public static func setGlobalRoot(_ url: URL?) {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    globalRoot = url
+    state.withValue { $0.globalRoot = url }
     #else
     reportIssue("LiteralConfig.setGlobalRoot() called in release build. Configuration methods should only be used in DEBUG builds.")
     #endif
@@ -82,9 +87,7 @@ public enum LiteralConfig {
   /// **Debug Only**: Returns `nil` in non-DEBUG builds.
   public static func getGlobalRoot() -> URL? {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    return globalRoot
+    return state.value.globalRoot
     #else
     reportIssue("LiteralConfig.getGlobalRoot() called in release build. Configuration methods should only be used in DEBUG builds.")
     return nil
@@ -96,9 +99,7 @@ public enum LiteralConfig {
   /// **Debug Only**: This method only operates in DEBUG builds.
   public static func setGlobalHeader(_ header: String?) {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    globalHeader = header
+    state.withValue { $0.globalHeader = header }
     #else
     reportIssue("LiteralConfig.setGlobalHeader() called in release build. Configuration methods should only be used in DEBUG builds.")
     #endif
@@ -109,9 +110,7 @@ public enum LiteralConfig {
   /// **Debug Only**: Returns `nil` in non-DEBUG builds.
   public static func getGlobalHeader() -> String? {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    return globalHeader
+    return state.value.globalHeader
     #else
     reportIssue("LiteralConfig.getGlobalHeader() called in release build. Configuration methods should only be used in DEBUG builds.")
     return nil
@@ -123,9 +122,7 @@ public enum LiteralConfig {
   /// **Debug Only**: This method only operates in DEBUG builds.
   public static func setFormattingProfile(_ profile: FormatProfile) {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    formatProfile = profile
+    state.withValue { $0.formatProfile = profile }
     #else
     reportIssue("LiteralConfig.setFormattingProfile() called in release build. Configuration methods should only be used in DEBUG builds.")
     #endif
@@ -136,9 +133,7 @@ public enum LiteralConfig {
   /// **Debug Only**: Returns default profile in non-DEBUG builds.
   public static func formattingProfile() -> FormatProfile {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    return formatProfile
+    return state.value.formatProfile
     #else
     reportIssue("LiteralConfig.formattingProfile() called in release build. Configuration methods should only be used in DEBUG builds.")
     return baselineFormatProfile
@@ -150,9 +145,7 @@ public enum LiteralConfig {
   /// **Debug Only**: This method only operates in DEBUG builds.
   public static func setRenderOptions(_ options: RenderOptions) {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    renderOpts = options
+    state.withValue { $0.renderOptions = options }
     #else
     reportIssue("LiteralConfig.setRenderOptions() called in release build. Configuration methods should only be used in DEBUG builds.")
     #endif
@@ -163,9 +156,7 @@ public enum LiteralConfig {
   /// **Debug Only**: Returns default options in non-DEBUG builds.
   public static func renderOptions() -> RenderOptions {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    return renderOpts
+    return state.value.renderOptions
     #else
     reportIssue("LiteralConfig.renderOptions() called in release build. Configuration methods should only be used in DEBUG builds.")
     return baselineRenderOptions
@@ -188,9 +179,7 @@ public enum LiteralConfig {
   /// ```
   public static func setFormatConfigSource(_ source: FormatConfigSource?) {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    formatConfigSource = source
+    state.withValue { $0.formatConfigSource = source }
     #else
     reportIssue("LiteralConfig.setFormatConfigSource() called in release build. Configuration methods should only be used in DEBUG builds.")
     #endif
@@ -205,9 +194,7 @@ public enum LiteralConfig {
   /// - Returns: The format configuration source, or `nil` if none is set
   public static func getFormatConfigSource() -> FormatConfigSource? {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    return formatConfigSource
+    return state.value.formatConfigSource
     #else
     reportIssue("LiteralConfig.getFormatConfigSource() called in release build. Configuration methods should only be used in DEBUG builds.")
     return nil
@@ -222,14 +209,7 @@ public enum LiteralConfig {
   /// **Debug Only**: This method only operates in DEBUG builds.
   public static func resetToLibraryDefaults() {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    globalRoot = nil
-    globalHeader = nil
-    formatProfile = baselineFormatProfile
-    formatConfigSource = nil
-    renderOpts = baselineRenderOptions
-    customRenderers = ValueRenderers()
+    state.setValue(State())
     #else
     reportIssue("LiteralConfig.resetToLibraryDefaults() called in release build. Configuration methods should only be used in DEBUG builds.")
     #endif
@@ -274,9 +254,7 @@ public enum LiteralConfig {
     render: @escaping @Sendable (Value, RenderContext) throws -> ExprSyntax
   ) {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    customRenderers.register(type, render: render)
+    state.withValue { $0.customRenderers.register(type, render: render) }
     #else
     reportIssue(
       "LiteralConfig.registerRenderer() called in release build. Custom renderers are a DEBUG-only tool.")
@@ -298,9 +276,7 @@ public enum LiteralConfig {
   /// The renderers a render will consult.
   public static func renderers() -> ValueRenderers {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    return customRenderers
+    return state.value.customRenderers
     #else
     return ValueRenderers()
     #endif
@@ -311,9 +287,7 @@ public enum LiteralConfig {
   /// **Debug Only**: This method only operates in DEBUG builds.
   public static func removeAllRenderers() {
     #if DEBUG
-    lock.lock()
-    defer { lock.unlock() }
-    customRenderers = ValueRenderers()
+    state.withValue { $0.customRenderers = ValueRenderers() }
     #else
     reportIssue(
       "LiteralConfig.removeAllRenderers() called in release build. Custom renderers are a DEBUG-only tool.")

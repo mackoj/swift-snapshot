@@ -1,5 +1,5 @@
 import Foundation
-import SwiftSyntax
+public import SwiftSyntax
 
 /// A renderer you write yourself, for a type the library cannot figure out.
 ///

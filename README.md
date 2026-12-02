@@ -139,7 +139,7 @@ Anywhere. That is the point of taking it at runtime.
 .product(name: "SwiftLiteral", package: "swift-snapshot")
 ```
 
-Swift 6.0. macOS 13, iOS 16, watchOS 9, tvOS 16. CI builds every one of them.
+Swift 6.2 or later. macOS 13, iOS 16, watchOS 9, tvOS 16. CI builds every one of them.
 
 **Generate on macOS or in the simulator.** That is the design. The tool writes a file into
 your source tree so you can commit it, and those are the two places your source tree

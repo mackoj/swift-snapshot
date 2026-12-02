@@ -34,37 +34,35 @@ enum FormatConfigLoader {
   ///
   /// - Parameter source: The format configuration source, or `nil` for defaults
   /// - Returns: A `FormatProfile` configured from the file, or defaults if `nil` or file not found
-  /// - Throws: `LiteralError.formatting` if the file exists but cannot be parsed
-  static func loadProfile(from source: FormatConfigSource?) throws -> FormatProfile {
+  /// - Throws: `LiteralError.formatting` if the file exists but cannot be read or parsed. Foundation's own
+  ///   errors are wrapped, so the caller only ever sees `LiteralError` (typed throws, SE-0413).
+  static func loadProfile(from source: FormatConfigSource?) throws(LiteralError) -> FormatProfile {
     guard let source = source else {
       return LiteralConfig.libraryDefaultFormatProfile()
     }
 
     switch source {
     case .editorconfig(let url):
-      do {
-        return try loadFromEditorConfig(url)
-      } catch let error as NSError {
-        // Check if this is a "file not found" error
-        if error.domain == NSCocoaErrorDomain && error.code == 260 {
-          // File doesn't exist - fall back to defaults
-          return LiteralConfig.libraryDefaultFormatProfile()
-        }
-        // Re-throw other errors (e.g., malformed file)
-        throw error
-      }
+      return try load(url, with: loadFromEditorConfig)
     case .swiftFormat(let url):
-      do {
-        return try loadFromSwiftFormat(url)
-      } catch let error as NSError {
-        // Check if this is a "file not found" error
-        if error.domain == NSCocoaErrorDomain && error.code == 260 {
-          // File doesn't exist - fall back to defaults
-          return LiteralConfig.libraryDefaultFormatProfile()
-        }
-        // Re-throw other errors (e.g., malformed JSON)
-        throw error
+      return try load(url, with: loadFromSwiftFormat)
+    }
+  }
+
+  private static func load(
+    _ url: URL, with parse: (URL) throws -> FormatProfile
+  ) throws(LiteralError) -> FormatProfile {
+    do {
+      return try parse(url)
+    } catch let error as LiteralError {
+      throw error
+    } catch {
+      // A missing file falls back to defaults. Anything else, such as a malformed file, is an error.
+      let nsError = error as NSError
+      if nsError.domain == NSCocoaErrorDomain && nsError.code == NSFileReadNoSuchFileError {
+        return LiteralConfig.libraryDefaultFormatProfile()
       }
+      throw LiteralError.formatting("Cannot read \(url.lastPathComponent): \(error.localizedDescription)")
     }
   }
 

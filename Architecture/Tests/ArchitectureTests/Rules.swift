@@ -78,7 +78,7 @@ extension Rule {
     title: "`nonisolated(unsafe)` appears only in `LiteralConfig.swift`.",
     category: .configuration,
     rationale: """
-      `LiteralConfig` is the one deliberate global, behind an `NSLock` (AGENT.md, "Fear singletons"). A renderer \
+      `LiteralConfig` is the one deliberate global, behind a lock (AGENT.md, "Fear singletons"). A renderer \
       registry singleton was removed after it made a test pass five times locally and fail on the first CI run. \
       Swift 6 rejects any other mutable global, so `nonisolated(unsafe)` is the only way to add one.
       """,

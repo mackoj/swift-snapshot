@@ -77,7 +77,7 @@ enum Detect {
   }
 
   private static func isPublic(_ declaration: Syntax?) -> Bool {
-    guard let modifiers = declaration?.asProtocol(WithModifiersSyntax.self)?.modifiers else { return false }
+    guard let modifiers = declaration?.asProtocol((any WithModifiersSyntax).self)?.modifiers else { return false }
     return modifiers.contains { ["public", "open"].contains($0.name.text) }
   }
 

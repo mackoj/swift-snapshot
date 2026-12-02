@@ -49,15 +49,12 @@ extension LiteralTests {
       try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
       defer { try? FileManager.default.removeItem(at: tempDir) }
       
-      // Set environment variable
-      setenv("SWIFT_SNAPSHOT_ROOT", tempDir.path, 1)
-      defer { unsetenv("SWIFT_SNAPSHOT_ROOT") }
-      
       let result = PathResolver.resolveOutputDirectory(
         directory: nil,
         globalRoot: nil,
         fileID: #fileID,
-        filePath: #filePath
+        filePath: #filePath,
+        environment: ["SWIFT_SNAPSHOT_ROOT": tempDir.path]
       )
       
       #expect(result.path == tempDir.path)
@@ -65,16 +62,14 @@ extension LiteralTests {
     
     /// Test default behavior when no configuration is provided
     @Test func resolveOutputDirectoryWithDefaultBehavior() {
-      // Clear environment variable if set
-      unsetenv("SWIFT_SNAPSHOT_ROOT")
-      
       let testFilePath: StaticString = "/path/to/Tests/MyTests/SomeTest.swift"
       
       let result = PathResolver.resolveOutputDirectory(
         directory: nil,
         globalRoot: nil,
         fileID: #fileID,
-        filePath: testFilePath
+        filePath: testFilePath,
+        environment: [:]
       )
       
       // Should create __Snapshots__ directory adjacent to test file
@@ -205,17 +200,16 @@ extension LiteralTests {
       let globalPath = URL(fileURLWithPath: "/tmp/global")
       let envPath = "/tmp/env"
       
-      // The environment variable is still process-wide, so it still needs putting back.
-      // The configured root does not, which is the whole point of the change.
-      setenv("SWIFT_SNAPSHOT_ROOT", envPath, 1)
-      defer { unsetenv("SWIFT_SNAPSHOT_ROOT") }
+      // Handed in, not set with `setenv`: the process environment is shared with every test running in parallel.
+      let environment = ["SWIFT_SNAPSHOT_ROOT": envPath]
 
       // Explicit should win
       let result1 = PathResolver.resolveOutputDirectory(
         directory: explicitPath,
         globalRoot: globalPath,
         fileID: #fileID,
-        filePath: #filePath
+        filePath: #filePath,
+        environment: environment
       )
       #expect(result1.path == explicitPath)
 
@@ -224,7 +218,8 @@ extension LiteralTests {
         directory: nil,
         globalRoot: globalPath,
         fileID: #fileID,
-        filePath: #filePath
+        filePath: #filePath,
+        environment: environment
       )
       #expect(result2.path == globalPath.path)
 
@@ -233,7 +228,8 @@ extension LiteralTests {
         directory: nil,
         globalRoot: nil,
         fileID: #fileID,
-        filePath: #filePath
+        filePath: #filePath,
+        environment: environment
       )
       #expect(result3.path == envPath)
     }

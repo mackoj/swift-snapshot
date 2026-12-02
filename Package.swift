@@ -1,4 +1,4 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.2
 import CompilerPluginSupport
 import PackageDescription
 
@@ -17,8 +17,9 @@ let package = Package(
     ),
   ],
   dependencies: [
-    .package(url: "https://github.com/swiftlang/swift-syntax", "509.0.0"..<"604.0.0"),
-    .package(url: "https://github.com/swiftlang/swift-format", "509.0.0"..<"604.0.0"),
+    // 510 is the floor: `MemberMacro`'s `conformingTo:` requirement replaced the 509 one, which is deprecated.
+    .package(url: "https://github.com/swiftlang/swift-syntax", "510.0.0"..<"604.0.0"),
+    .package(url: "https://github.com/swiftlang/swift-format", "510.0.0"..<"604.0.0"),
     .package(url: "https://github.com/pointfreeco/xctest-dynamic-overlay", from: "1.11.0"),
     .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", "1.18.0"..<"1.19.0"),
     .package(url: "https://github.com/pointfreeco/swift-macro-testing", from: "0.6.0"),
@@ -114,12 +115,20 @@ let package = Package(
   swiftLanguageModes: [.v6]
 )
 
-let swiftSettings: [SwiftSetting] = [
-  .enableUpcomingFeature("MemberImportVisibility")
-]
+// Swift 6.2 is the floor: `.strictMemorySafety()` (SE-0458) and `.treatAllWarnings(as:)` (SE-0480) are 6.2
+// manifest APIs. Every first-party target, the macro and the tests included, builds with all of them.
+var strictSettings: [SwiftSetting] {
+  [
+    .strictMemorySafety(),
+    .enableUpcomingFeature("ExistentialAny"),
+    .enableUpcomingFeature("InternalImportsByDefault"),
+    .enableUpcomingFeature("MemberImportVisibility"),
+    .treatAllWarnings(as: .error),
+  ]
+}
 
 for index in package.targets.indices {
-  package.targets[index].swiftSettings = swiftSettings
+  package.targets[index].swiftSettings = strictSettings
 }
 
 #if os(macOS)
