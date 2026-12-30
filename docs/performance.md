@@ -24,13 +24,14 @@ PATH="$(dirname "$(xcrun --find swift)"):$PATH" SWIFT_SERIALIZATION=1 \
   --filter 'JSON .*' --metric wallClock --format markdown --path stdout --no-progress
 ```
 
-These benchmarks require Swift 6.4 and macOS 27. They compare swift-serialization 0.1.0
+These benchmarks require Swift 6.4 and macOS 27. They compare swift-serialization 0.1.x
 with Foundation's `JSONDecoder`, using the same JSON and model. The JSON contains 100
 integers and three labels. One pair measures decoding alone; the other includes
 `Literal.source` and formatting. Inputs are built outside the measured closures.
 
-One run with package-benchmark 1.47.1 on an Apple M5 Pro, macOS 27.3 and Xcode Swift
-6.4.4, with 1,000 samples per case, gave these median wall times:
+One run with swift-serialization 0.1.0 and package-benchmark 1.47.1 on an Apple M5 Pro,
+macOS 27.3 and Xcode Swift 6.4.4, with 1,000 samples per case, gave these median wall
+times:
 
 | Path | Foundation | swift-serialization |
 |---|---:|---:|

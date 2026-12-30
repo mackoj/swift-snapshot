@@ -138,7 +138,7 @@ for index in package.targets.indices {
 if serializationEnabled {
   package.traits.insert(.trait(name: "Serialization"))
   package.dependencies.append(
-    .package(url: "https://github.com/swiftlang/swift-serialization", exact: "0.1.0")
+    .package(url: "https://github.com/swiftlang/swift-serialization", .upToNextMinor(from: "0.1.0"))
   )
   for name in ["SwiftLiteralCore", "SwiftLiteralTests"] {
     if let target = package.targets.first(where: { $0.name == name }) {

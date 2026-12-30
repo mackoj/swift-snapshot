@@ -221,7 +221,7 @@ let source = try Literal.source(
    declaring the macros:
 
    ```swift
-   .package(url: "https://github.com/swiftlang/swift-serialization", exact: "0.1.0")
+   .package(url: "https://github.com/swiftlang/swift-serialization", .upToNextMinor(from: "0.1.0"))
    .product(name: "Serialization", package: "swift-serialization")
    ```
 

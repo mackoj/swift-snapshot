@@ -57,7 +57,7 @@ for index in package.targets.indices {
 
 if serializationEnabled {
   package.dependencies.append(
-    .package(url: "https://github.com/swiftlang/swift-serialization", exact: "0.1.0")
+    .package(url: "https://github.com/swiftlang/swift-serialization", .upToNextMinor(from: "0.1.0"))
   )
   if let target = package.targets.first(where: { $0.name == "SwiftLiteralBenchmarks" }) {
     target.dependencies.append(.product(name: "Serialization", package: "swift-serialization"))
