@@ -474,6 +474,10 @@ import Testing
           <li>Generate on macOS or in the simulator: that is where your source tree is.</li>
           <li><code>SwiftLiteralReflection</code> is a product on its own: value in, <code>ExprSyntax</code> out, no files.</li>
         </ul>
+        <p>For JSON with Swift Serialization, enable the <code>Serialization</code> trait and set
+          <code>SWIFT_SERIALIZATION=1</code> during resolution and builds. This raises the package floor to
+          Apple platform version 27 and requires Swift 6.4.
+          <a href="https://github.com/mackoj/swift-snapshot#swift-serialization">Setup and limits</a>.</p>
       </div>
     </div>
   </div>

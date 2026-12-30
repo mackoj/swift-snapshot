@@ -1,15 +1,23 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
+let serializationEnabled = Context.environment["SWIFT_SERIALIZATION"] == "1"
+
 // swift-snapshot's benchmarks, on ordo-one/benchmark (https://www.swift.org/blog/benchmarks/). A separate
 // package so the library's users never build the benchmark dependency. Run from the repository root:
 // `swift package --package-path Benchmarks benchmark`. Needs jemalloc (`brew install jemalloc`) for malloc counts.
 let package = Package(
   name: "Benchmarks",
-  platforms: [.macOS(.v14)],
+  platforms: serializationEnabled ? [.macOS("27")] : [.macOS(.v14)],
   dependencies: [
-    .package(name: "swift-snapshot", path: ".."),
-    .package(url: "https://github.com/ordo-one/benchmark.git", from: "1.38.0"),
+    .package(
+      name: "swift-snapshot", path: "..",
+      traits: serializationEnabled ? [.defaults, "Serialization"] : [.defaults]
+    ),
+    // Benchmark 1.42 raised its macOS floor to 15. The default harness still supports 14.
+    serializationEnabled
+      ? .package(url: "https://github.com/ordo-one/benchmark.git", from: "1.38.0")
+      : .package(url: "https://github.com/ordo-one/benchmark.git", "1.38.0"..<"1.42.0"),
   ],
   targets: [
     .executableTarget(
@@ -45,4 +53,15 @@ var strictSettings: [SwiftSetting] {
 
 for index in package.targets.indices {
   package.targets[index].swiftSettings = strictSettings
+}
+
+if serializationEnabled {
+  package.dependencies.append(
+    .package(url: "https://github.com/swiftlang/swift-serialization", exact: "0.1.0")
+  )
+  if let target = package.targets.first(where: { $0.name == "SwiftLiteralBenchmarks" }) {
+    target.dependencies.append(.product(name: "Serialization", package: "swift-serialization"))
+    target.dependencies.append(.product(name: "SerializationJSON", package: "swift-serialization"))
+    target.swiftSettings?.append(.define("SWIFT_LITERAL_SERIALIZATION"))
+  }
 }

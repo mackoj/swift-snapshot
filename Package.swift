@@ -2,9 +2,13 @@
 import CompilerPluginSupport
 import PackageDescription
 
+let serializationEnabled = Context.environment["SWIFT_SERIALIZATION"] == "1"
+
 let package = Package(
   name: "swift-snapshot",
-  platforms: [.macOS(.v13), .iOS(.v16), .watchOS(.v9), .tvOS(.v16)],
+  platforms: serializationEnabled
+    ? [.macOS("27"), .iOS("27"), .watchOS("27"), .tvOS("27"), .visionOS("27")]
+    : [.macOS(.v13), .iOS(.v16), .watchOS(.v9), .tvOS(.v16)],
   products: [
     .library(
       name: "SwiftLiteral",
@@ -18,10 +22,10 @@ let package = Package(
   ],
   dependencies: [
     // 510 is the floor: `MemberMacro`'s `conformingTo:` requirement replaced the 509 one, which is deprecated.
-    .package(url: "https://github.com/swiftlang/swift-syntax", "510.0.0"..<"604.0.0"),
-    .package(url: "https://github.com/swiftlang/swift-format", "510.0.0"..<"604.0.0"),
+    .package(url: "https://github.com/swiftlang/swift-syntax", "510.0.0"..<"605.0.0"),
+    .package(url: "https://github.com/swiftlang/swift-format", "510.0.0"..<"605.0.0"),
     .package(url: "https://github.com/pointfreeco/xctest-dynamic-overlay", from: "1.11.0"),
-    .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", "1.18.0"..<"1.19.0"),
+    .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", "1.18.0"..<"1.20.0"),
     .package(url: "https://github.com/pointfreeco/swift-macro-testing", from: "0.6.0"),
     .package(url: "https://github.com/pointfreeco/swift-dependencies", from: "1.10.0"),
   ],
@@ -129,6 +133,24 @@ var strictSettings: [SwiftSetting] {
 
 for index in package.targets.indices {
   package.targets[index].swiftSettings = strictSettings
+}
+
+if serializationEnabled {
+  package.traits.insert(.trait(name: "Serialization"))
+  package.dependencies.append(
+    .package(url: "https://github.com/swiftlang/swift-serialization", exact: "0.1.0")
+  )
+  for name in ["SwiftLiteralCore", "SwiftLiteralTests"] {
+    if let target = package.targets.first(where: { $0.name == name }) {
+      target.dependencies.append(
+        .product(name: "Serialization", package: "swift-serialization", condition: .when(traits: ["Serialization"]))
+      )
+      target.dependencies.append(
+        .product(name: "SerializationJSON", package: "swift-serialization", condition: .when(traits: ["Serialization"]))
+      )
+      target.swiftSettings?.append(.define("SWIFT_LITERAL_SERIALIZATION", .when(traits: ["Serialization"])))
+    }
+  }
 }
 
 #if os(macOS)

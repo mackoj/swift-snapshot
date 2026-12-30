@@ -16,6 +16,30 @@ so the library never depends on it. Run everything from the repository root.
 
 Each reports wall clock, CPU, mallocs, peak resident memory and retains.
 
+## JSON fixture benchmarks
+
+```sh
+PATH="$(dirname "$(xcrun --find swift)"):$PATH" SWIFT_SERIALIZATION=1 \
+  xcrun swift package --package-path Benchmarks benchmark \
+  --filter 'JSON .*' --metric wallClock --format markdown --path stdout --no-progress
+```
+
+These benchmarks require Swift 6.4 and macOS 27. They compare swift-serialization 0.1.0
+with Foundation's `JSONDecoder`, using the same JSON and model. The JSON contains 100
+integers and three labels. One pair measures decoding alone; the other includes
+`Literal.source` and formatting. Inputs are built outside the measured closures.
+
+One run with package-benchmark 1.47.1 on an Apple M5 Pro, macOS 27.3 and Xcode Swift
+6.4.4, with 1,000 samples per case, gave these median wall times:
+
+| Path | Foundation | swift-serialization |
+|---|---:|---:|
+| Decode | 25 µs | 2.125 µs |
+| Decode and generate source | 1.462 ms | 1.406 ms |
+
+Other builds were running on the machine. These figures describe that run, not a
+performance guarantee.
+
 ## Measure a change
 
 Save `main`'s numbers before you change code, then compare the same harness after:

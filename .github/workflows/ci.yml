@@ -54,6 +54,25 @@ jobs:
       - name: Test
         run: swift test --skip-build --no-parallel
 
+  serialization:
+    runs-on: macos-latest
+    env:
+      SWIFT_SERIALIZATION: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "${xcode:-/Applications/Xcode.app}"
+          swift --version
+
+      - name: Test with Serialization
+        run: swift test --traits Serialization --no-parallel
+
+      - name: Build serialization benchmarks
+        run: swift build --package-path Benchmarks -c release
+
   architecture:
     # AGENT.md's mechanical rules, as tests: docs/architecture-rules.md. A separate package, so the
     # library never builds swift-llm-check.
