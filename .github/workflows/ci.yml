@@ -55,7 +55,9 @@ jobs:
         run: swift test --skip-build --no-parallel
 
   serialization:
-    runs-on: macos-latest
+    # Hosted macOS runners currently carry Swift 6.3, while serialization requires 6.4.
+    runs-on: ubuntu-latest
+    container: swift:6.4
     strategy:
       fail-fast: false
       matrix:
@@ -65,11 +67,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: |
-          xcode=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
-          sudo xcode-select -s "${xcode:-/Applications/Xcode.app}"
-          swift --version
+      - name: Show Swift version
+        run: swift --version
 
       - name: Resolve minimum Serialization version
         if: matrix.version == '0.1.0'
