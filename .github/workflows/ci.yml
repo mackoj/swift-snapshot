@@ -85,7 +85,7 @@ jobs:
 
       - name: Build serialization benchmarks
         if: matrix.version == 'latest'
-        run: swift build --package-path Benchmarks -c release --product SwiftLiteralBenchmarks
+        run: swift build --package-path Benchmarks -c release
 
   architecture:
     # AGENT.md's mechanical rules, as tests: docs/architecture-rules.md. A separate package, so the
