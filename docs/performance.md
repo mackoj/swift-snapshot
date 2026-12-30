@@ -29,17 +29,17 @@ with Foundation's `JSONDecoder`, using the same JSON and model. The JSON contain
 integers and three labels. One pair measures decoding alone; the other includes
 `Literal.source` and formatting. Inputs are built outside the measured closures.
 
-One run with swift-serialization 0.1.0 and package-benchmark 1.47.1 on an Apple M5 Pro,
-macOS 27.3 and Xcode Swift 6.4.4, with 1,000 samples per case, gave these median wall
-times:
+On an otherwise idle Apple M5 Pro, macOS 27.3, Xcode Swift 6.4.4, swift-serialization 0.1.2
+and package-benchmark 1.47.1 (2026-12-30), with 1,000 samples per case:
 
-| Path | Foundation | swift-serialization |
+| Path | Foundation: wall p50 / mallocs | swift-serialization: wall p50 / mallocs |
 |---|---:|---:|
-| Decode | 25 µs | 2.125 µs |
-| Decode and generate source | 1.462 ms | 1.406 ms |
+| Decode | 20 µs / 236 | 1.7 µs / 10 |
+| Decode and generate source | 0.89 ms / 4,705 | 0.90 ms / 4,479 |
 
-Other builds were running on the machine. These figures describe that run, not a
-performance guarantee.
+Times are from two runs, measured without malloc or retain instrumentation; mallocs come from a
+separate pass. Decoding is much faster, but generating the source dominates the full path. These
+figures are not a performance guarantee.
 
 ## Measure a change
 
