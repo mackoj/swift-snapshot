@@ -72,7 +72,9 @@ jobs:
 
       - name: Resolve minimum Serialization version
         if: matrix.version == '0.1.0'
-        run: swift package --traits Serialization resolve swift-serialization --version 0.1.0
+        run: |
+          swift package --traits Serialization resolve
+          swift package --traits Serialization resolve swift-serialization --version 0.1.0
 
       - name: Resolve latest compatible Serialization version
         if: matrix.version == 'latest'
