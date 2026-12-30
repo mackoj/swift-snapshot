@@ -42,10 +42,15 @@ let before = Dictionary(
     try medians(inFile: arguments[1]).map { ($0.name, $0.medians) }, uniquingKeysWith: { a, _ in a })
 func cell(_ old: Double?, _ new: Double?, _ format: String) -> String {
     guard let new else { return "" }
+    #if canImport(Darwin)
     // Safety (SE-0458): C varargs. `format` is one of this file's own `%f` specifiers, and every specifier gets a
     // `Double`.
     guard let old else { return unsafe String(format: format, new) }
     return unsafe String(format: "\(format) → \(format) (%.2fx)", old, new, new / old)
+    #else
+    guard let old else { return String(format: format, new) }
+    return String(format: "\(format) → \(format) (%.2fx)", old, new, new / old)
+    #endif
 }
 print("| Benchmark | Wall clock p50 (µs) | Mallocs p50 |")
 print("|---|---|---|")

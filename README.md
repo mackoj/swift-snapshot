@@ -71,6 +71,7 @@ then on.
 - [Where the value comes from](#where-the-value-comes-from)
 - [Install](#install)
 - [Quick start](#quick-start)
+- [Swift Serialization](#swift-serialization)
 - [Writing values](#writing-values)
 - [Describing a type](#describing-a-type)
 - [What it renders](#what-it-renders)
@@ -186,6 +187,59 @@ standalone toolchain while you are there.
    ```
 
 Delete the `write` call, or leave it. It does nothing in a release build.
+
+## Swift Serialization
+
+```swift
+import Serialization
+import SwiftLiteral
+
+@CommonDeserializable
+struct Person {
+    let name: String
+    let age: Int
+}
+
+let source = try Literal.source(
+    json: Array(#"{"name":"Alice","age":30}"#.utf8),
+    as: Person.self,
+    named: "alice"
+)
+```
+
+1. Enable the package dependency's `Serialization` trait:
+
+   ```swift
+   .package(
+       url: "https://github.com/mackoj/swift-snapshot.git",
+       branch: "main",
+       traits: ["Serialization"]
+   )
+   ```
+
+2. Add swift-serialization to the package and its `Serialization` product to targets
+   declaring the macros:
+
+   ```swift
+   .package(url: "https://github.com/swiftlang/swift-serialization", .upToNextMinor(from: "0.1.0"))
+   .product(name: "Serialization", package: "swift-serialization")
+   ```
+
+3. Set `SWIFT_SERIALIZATION=1` for every package resolution and build. For this
+   repository, run `SWIFT_SERIALIZATION=1 xcrun swift test --traits Serialization`.
+
+The opt-in requires Swift 6.4 and macOS, iOS, tvOS, watchOS or visionOS 27. The environment
+switch raises the package's deployment floors for the entire build. Without it, the
+default floors remain and swift-serialization is not a dependency. The trait must also
+be enabled; the switch alone does not compile the integration. Without the switch,
+SwiftPM does not recognize the trait. A branch dependency moves with `main`;
+pin a release that includes the integration when one is available.
+
+Both `CommonDeserializable` and `JSONDeserializable` work. Deserialization errors
+propagate. Rendering uses the same rules as `Literal.source(of:)`, including its
+reflection limits. Serialized keys are not Swift initializer labels. Review and compile
+the generated source before committing it. `JSONDeserializable` also needs the
+`SerializationJSON` product in the target that declares the conformance.
 
 ## Writing values
 

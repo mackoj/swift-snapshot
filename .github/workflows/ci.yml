@@ -54,6 +54,39 @@ jobs:
       - name: Test
         run: swift test --skip-build --no-parallel
 
+  serialization:
+    # Hosted macOS runners currently carry Swift 6.3, while serialization requires 6.4.
+    runs-on: ubuntu-latest
+    container: swift:6.4
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["0.1.0", "latest"]
+    env:
+      SWIFT_SERIALIZATION: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Swift version
+        run: swift --version
+
+      - name: Resolve minimum Serialization version
+        if: matrix.version == '0.1.0'
+        run: |
+          swift package --traits Serialization resolve
+          swift package --traits Serialization resolve swift-serialization --version 0.1.0
+
+      - name: Resolve latest compatible Serialization version
+        if: matrix.version == 'latest'
+        run: swift package --traits Serialization update swift-serialization
+
+      - name: Test with Serialization
+        run: swift test --traits Serialization --no-parallel
+
+      - name: Build serialization benchmarks
+        if: matrix.version == 'latest'
+        run: swift build --package-path Benchmarks -c release
+
   architecture:
     # AGENT.md's mechanical rules, as tests: docs/architecture-rules.md. A separate package, so the
     # library never builds swift-llm-check.

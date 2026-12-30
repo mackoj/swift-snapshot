@@ -32,6 +32,20 @@ compiling. <doc:WhatAndWhy> has the argument, and what it costs.
 
 `Literal.write` does nothing in a release build. The call is safe to leave in place.
 
+### JSON via Swift Serialization
+
+```swift
+let source = try Literal.source(json: bytes, as: Person.self, named: "alice")
+```
+
+Enable the `Serialization` trait and set `SWIFT_SERIALIZATION=1` for package resolution
+and builds. This opt-in requires Swift 6.4 and Apple platform version 27. The environment
+switch raises the package's platform floors for the entire build.
+
+The value must conform to `CommonDeserializable` or `JSONDeserializable`. Decoding
+failures propagate. The decoded value uses the same rendering rules and limits as
+`Literal.source(of:)`; compile the fixture before committing it.
+
 ### Where to go next
 
 - <doc:Limits>. What reflection cannot do, and what to do instead. Read this one.

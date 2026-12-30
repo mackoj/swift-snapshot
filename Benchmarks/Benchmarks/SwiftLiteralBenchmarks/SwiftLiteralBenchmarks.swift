@@ -3,6 +3,28 @@ import Foundation
 import SwiftLiteral
 import SwiftLiteralReflection
 
+#if SWIFT_LITERAL_SERIALIZATION
+import Serialization
+import SerializationJSON
+
+@CommonDeserializable
+struct JSONFixture: Decodable, Sendable {
+  let title: String
+  let quantities: [Int]
+  let labels: [String]
+}
+
+enum SerializationFixtures {
+  static let json = Array(
+    """
+    {"title":"Order","quantities":[\(Array(0..<100).map(String.init).joined(separator: ","))],\
+    "labels":["red","blue","green"]}
+    """.utf8
+  )
+  static let data = Data(json)
+}
+#endif
+
 // The shapes a fixture is made of: arrays of structs, dictionaries, enums with payloads, optionals, Foundation
 // values, and deep nesting. Every value is built once, outside the measured closure.
 
@@ -84,39 +106,53 @@ enum Fixtures {
 }
 
 let benchmarks: @Sendable () -> Void = {
-  // Safety (SE-0458): a global in package-benchmark. The harness calls this closure once, before any benchmark
-  // runs, so nothing reads it concurrently.
-  unsafe Benchmark.defaultConfiguration = .init(
+  let configuration = Benchmark.Configuration(
     metrics: [.wallClock, .cpuTotal, .mallocCountTotal, .peakMemoryResident, .retainCount],
     maxDuration: .seconds(2),
     maxIterations: 1_000
   )
 
   // The engine on its own: value in, `ExprSyntax` out.
-  Benchmark("Render, 1000 orders") { benchmark in
+  Benchmark("Render, 1000 orders", configuration: configuration) { benchmark in
     blackHole(try ValueRenderer.render(Fixtures.orders))
   }
-  Benchmark("Render, dictionary of 1000 orders") { benchmark in
+  Benchmark("Render, dictionary of 1000 orders", configuration: configuration) { benchmark in
     blackHole(try ValueRenderer.render(Fixtures.ordersByID))
   }
-  Benchmark("Render, 10000 integers") { benchmark in
+  Benchmark("Render, 10000 integers", configuration: configuration) { benchmark in
     blackHole(try ValueRenderer.render(Fixtures.integers))
   }
-  Benchmark("Render, 2000 strings with escapes") { benchmark in
+  Benchmark("Render, 2000 strings with escapes", configuration: configuration) { benchmark in
     blackHole(try ValueRenderer.render(Fixtures.strings))
   }
-  Benchmark("Render, enum tree 40 deep") { benchmark in
+  Benchmark("Render, enum tree 40 deep", configuration: configuration) { benchmark in
     blackHole(try ValueRenderer.render(Fixtures.deepTree))
   }
-  Benchmark("Render, class chain 40 deep") { benchmark in
+  Benchmark("Render, class chain 40 deep", configuration: configuration) { benchmark in
     blackHole(try ValueRenderer.render(Fixtures.linkedList))
   }
 
   // The whole file: render, build the extension, swift-format, post-process.
-  Benchmark("Source, one order") { benchmark in
+  Benchmark("Source, one order", configuration: configuration) { benchmark in
     blackHole(try Literal.source(of: Fixtures.orders[1], named: "shippedOrder"))
   }
-  Benchmark("Source, 1000 orders") { benchmark in
+  Benchmark("Source, 1000 orders", configuration: configuration) { benchmark in
     blackHole(try Literal.source(of: Fixtures.orders, named: "orders"))
   }
+
+  #if SWIFT_LITERAL_SERIALIZATION
+  Benchmark("JSON source, swift-serialization", configuration: configuration) { benchmark in
+    blackHole(try Literal.source(json: SerializationFixtures.json, as: JSONFixture.self, named: "fixture"))
+  }
+  Benchmark("JSON source, Foundation", configuration: configuration) { benchmark in
+    let value = try JSONDecoder().decode(JSONFixture.self, from: SerializationFixtures.data)
+    blackHole(try Literal.source(of: value, named: "fixture"))
+  }
+  Benchmark("JSON decode, swift-serialization", configuration: configuration) { benchmark in
+    blackHole(try JSONDeserializer().deserialize(JSONFixture.self, from: SerializationFixtures.json.span.bytes))
+  }
+  Benchmark("JSON decode, Foundation", configuration: configuration) { benchmark in
+    blackHole(try JSONDecoder().decode(JSONFixture.self, from: SerializationFixtures.data))
+  }
+  #endif
 }

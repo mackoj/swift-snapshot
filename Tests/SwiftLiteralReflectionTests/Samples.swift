@@ -132,7 +132,7 @@ func samples() -> [Sample] {
       infinity: .infinity,
       negativeInfinity: -.infinity,
       nan: .nan,
-      verySmall: 5e-324,
+      verySmall: Double.leastNonzeroMagnitude,
       integral: 7
     )
   ),
