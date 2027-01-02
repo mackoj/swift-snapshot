@@ -6,7 +6,7 @@ import PackageDescription
 // `swift package --package-path Benchmarks benchmark`. Needs jemalloc (`brew install jemalloc`) for malloc counts.
 let package = Package(
   name: "Benchmarks",
-  platforms: [.macOS(.v14)],
+  platforms: [.macOS(.v15)],
   dependencies: [
     .package(name: "swift-snapshot", path: ".."),
     .package(url: "https://github.com/ordo-one/benchmark.git", from: "1.38.0"),
