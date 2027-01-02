@@ -6,7 +6,7 @@ import SwiftLiteralCore
 public enum RedactionStyle {
   /// Replace the value with a custom string literal.
   case mask(String)
-  /// Replace the value with a deterministic hash.
+  /// Replace the value with the text `<hashed>`. Two different values render the same.
   case hash
 }
 
