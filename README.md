@@ -198,7 +198,7 @@ try Literal.write(order, named: "shippedOrder")
 The file lands in the first of these that is set:
 
 1. the `directory:` argument
-2. `LiteralConfig.setGlobalRoot(_:)`
+2. `LiteralConfig.setGlobalRoot(_:)`, or in a test `literalConfiguration.globalRoot` ([In tests](#in-tests))
 3. the `SWIFT_SNAPSHOT_ROOT` environment variable
 4. `__Snapshots__`, next to the file that called it
 
@@ -322,7 +322,8 @@ LiteralConfig.registerRenderer(Phone.self) { phone, _ in
 }
 ```
 
-In a test, scope them instead. Renderers travel in the render context, so two tests can
+In a test, `registerRenderer` has no effect: a test never reads `LiteralConfig`. Scope the
+renderers instead. They travel in the render context, so two tests can
 disagree about how to render a type and neither has to clean up:
 
 ```swift

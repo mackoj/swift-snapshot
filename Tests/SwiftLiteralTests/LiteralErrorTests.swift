@@ -14,7 +14,7 @@ extension LiteralTests {
       #expect(
         error.description == """
           Cannot render 'CustomType' at root.field.nested. \
-          Register a custom renderer with LiteralConfig.registerRenderer(CustomType.self).
+          Register a custom renderer with LiteralConfig.registerRenderer(CustomType.self), or in a test, where LiteralConfig is not read, set literalConfiguration.renderers with withDependencies.
           """
       )
     }

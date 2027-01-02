@@ -86,7 +86,7 @@ enum Fixtures {
 let benchmarks: @Sendable () -> Void = {
   // Safety (SE-0458): a global in package-benchmark. The harness calls this closure once, before any benchmark
   // runs, so nothing reads it concurrently.
-  unsafe Benchmark.defaultConfiguration = .init(
+  Benchmark.defaultConfiguration = .init(
     metrics: [.wallClock, .cpuTotal, .mallocCountTotal, .peakMemoryResident, .retainCount],
     maxDuration: .seconds(2),
     maxIterations: 1_000

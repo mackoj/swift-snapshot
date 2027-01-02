@@ -37,6 +37,10 @@ public enum FormatConfigSource: Sendable {
 ///
 /// All configuration methods are thread-safe.
 ///
+/// **In a test, a render does not read any of this.** It reads the library defaults, so that
+/// tests running at the same time do not change each other. Set what the test needs on
+/// ``LiteralConfigurationClient`` with `withDependencies`.
+///
 /// **Note**: All public configuration methods are only available in DEBUG builds.
 /// In release builds, they become no-ops to ensure zero runtime overhead in production.
 ///

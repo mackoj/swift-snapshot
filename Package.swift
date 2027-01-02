@@ -18,10 +18,10 @@ let package = Package(
   ],
   dependencies: [
     // 510 is the floor: `MemberMacro`'s `conformingTo:` requirement replaced the 509 one, which is deprecated.
-    .package(url: "https://github.com/swiftlang/swift-syntax", "510.0.0"..<"604.0.0"),
-    .package(url: "https://github.com/swiftlang/swift-format", "510.0.0"..<"604.0.0"),
+    .package(url: "https://github.com/swiftlang/swift-syntax", "510.0.0"..<"605.0.0"),
+    .package(url: "https://github.com/swiftlang/swift-format", "510.0.0"..<"605.0.0"),
     .package(url: "https://github.com/pointfreeco/xctest-dynamic-overlay", from: "1.11.0"),
-    .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", "1.18.0"..<"1.19.0"),
+    .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", "1.18.0"..<"1.20.0"),
     .package(url: "https://github.com/pointfreeco/swift-macro-testing", from: "0.6.0"),
     .package(url: "https://github.com/pointfreeco/swift-dependencies", from: "1.10.0"),
   ],

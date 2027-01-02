@@ -14,7 +14,7 @@ public import SwiftSyntax
 ///   }
 /// }
 /// ```
-public protocol CustomValueRenderer {
+public protocol CustomValueRenderer: SendableMetatype {
   associatedtype Value
   // `@Sendable` so the function can be bound to a value and handed to the renderer store
   // without dragging the metatype, which is not Sendable, into the closure.
